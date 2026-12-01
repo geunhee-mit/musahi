@@ -50,8 +50,14 @@ export default async function handler(request: Request): Promise<Response> {
   const targetUrl = new URL(endpoint);
   targetUrl.searchParams.set('serviceKey', apiKey);
   targetUrl.searchParams.set('returnType', 'json');
-  targetUrl.searchParams.set('numOfRows', '30');
+  targetUrl.searchParams.set('numOfRows', '100');
   targetUrl.searchParams.set('pageNo', '1');
+  if (dataset === 'alerts') {
+    // KST 기준 3일 전 날짜(YYYYMMDD)를 조회시작일(crtDt)로 지정해 최신 재난문자만 수신
+    const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000 - 3 * 24 * 60 * 60 * 1000);
+    const crtDt = kstNow.toISOString().slice(0, 10).replace(/-/g, '');
+    targetUrl.searchParams.set('crtDt', crtDt);
+  }
   if (region) {
     targetUrl.searchParams.set('rgnNm', region);
   }

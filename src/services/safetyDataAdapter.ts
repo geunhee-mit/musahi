@@ -75,7 +75,9 @@ export async function fetchAlerts(forceOffline = false): Promise<{
       if (res.ok) {
         const json = (await res.json()) as { body?: RawSafetyDataAlert[] };
         if (Array.isArray(json.body) && json.body.length > 0) {
-          const normalized = json.body.map(normalizeSafetyDataAlert);
+          const normalized = json.body
+            .map(normalizeSafetyDataAlert)
+            .sort((a, b) => b.serialNo - a.serialNo || b.createdAt.localeCompare(a.createdAt));
           offlineStore.setCachedAlerts(normalized);
           return { alerts: normalized, mode: 'live' };
         }

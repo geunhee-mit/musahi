@@ -52,8 +52,13 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
   const targetUrl = new URL(endpoint);
   targetUrl.searchParams.set('serviceKey', apiKey);
   targetUrl.searchParams.set('returnType', 'json');
-  targetUrl.searchParams.set('numOfRows', '30');
+  targetUrl.searchParams.set('numOfRows', '100');
   targetUrl.searchParams.set('pageNo', '1');
+  if (dataset === 'alerts') {
+    const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000 - 3 * 24 * 60 * 60 * 1000);
+    const crtDt = kstNow.toISOString().slice(0, 10).replace(/-/g, '');
+    targetUrl.searchParams.set('crtDt', crtDt);
+  }
   if (region) {
     targetUrl.searchParams.set('rgnNm', region);
   }
