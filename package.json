@@ -1,8 +1,8 @@
 {
-  "name": "ansimi",
+  "name": "musahi",
   "private": true,
   "version": "0.1.0",
-  "description": "안심이 (Ansimi) — Open-source civic-tech rebuild of Korea's 안전디딤돌 + Emergency Ready as an offline-first, multilingual, accessible PWA.",
+  "description": "무사히 (Musahi) — Open-source civic-tech rebuild of Korea's 안전디딤돌 + Emergency Ready as an offline-first, multilingual, accessible PWA.",
   "type": "module",
   "scripts": {
     "dev": "vite",

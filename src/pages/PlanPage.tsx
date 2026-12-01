@@ -97,17 +97,17 @@ export function PlanPage({
   const latStr = userLocation.lat.toFixed(5);
   const lngStr = userLocation.lng.toFixed(5);
   const imSafeMsg: LocalizedText = {
-    ko: `[안심이 안부 확인] 저는 현재 안전합니다! (${nowStr}) 위치: https://maps.google.com/?q=${latStr},${lngStr}`,
-    en: `[Ansimi Safety Check-in] I am safe right now! (${nowStr}) Location: https://maps.google.com/?q=${latStr},${lngStr}`,
-    zh: `[Ansimi 报平安] 我目前安全！(${nowStr}) 位置: https://maps.google.com/?q=${latStr},${lngStr}`,
-    ja: `[Ansimi 安否確認] 私は現在無事です！(${nowStr}) 現在地: https://maps.google.com/?q=${latStr},${lngStr}`,
+    ko: `[무사히 안부 확인] 저는 현재 안전합니다! (${nowStr}) 위치: https://maps.google.com/?q=${latStr},${lngStr}`,
+    en: `[Musahi Safety Check-in] I am safe right now! (${nowStr}) Location: https://maps.google.com/?q=${latStr},${lngStr}`,
+    zh: `[Musahi 报平安] 我目前安全！(${nowStr}) 位置: https://maps.google.com/?q=${latStr},${lngStr}`,
+    ja: `[Musahi 安否確認] 私は現在無事です！(${nowStr}) 現在地: https://maps.google.com/?q=${latStr},${lngStr}`,
   };
 
   const handleShareSafe = async () => {
     const text = imSafeMsg[locale];
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Ansimi Safety Check-in', text });
+        await navigator.share({ title: 'Musahi Safety Check-in', text });
         return;
       } catch {
         // Fallback to clipboard

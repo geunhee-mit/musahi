@@ -71,8 +71,8 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg'],
         manifest: {
-          name: '안심이 · Ansimi',
-          short_name: '안심이',
+          name: '무사히 · Musahi',
+          short_name: '무사히',
           description: '대한민국 재난안전 통합 오프라인 우선 PWA (안전디딤돌 + Emergency Ready 시빅테크 리빌드)',
           theme_color: '#0f172a',
           background_color: '#f8fafc',

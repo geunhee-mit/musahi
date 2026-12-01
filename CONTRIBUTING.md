@@ -1,4 +1,4 @@
-# Contributing to 안심이 (Ansimi)
+# Contributing to 무사히 (Musahi)
 
 시빅해커, 번역가, 디자이너, 재난안전 전문가 누구나 기여할 수 있습니다!
 

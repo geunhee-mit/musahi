@@ -9,8 +9,8 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 
 export const translations = {
   ko: {
-    appName: '안심이',
-    appSubtitle: 'Ansimi',
+    appName: '무사히',
+    appSubtitle: 'Musahi',
     tagline: '안전디딤돌 + Emergency Ready 시빅테크 통합 PWA',
     nav: {
       alerts: '재난문자',
@@ -126,8 +126,8 @@ export const translations = {
     },
   },
   en: {
-    appName: 'Ansimi',
-    appSubtitle: '안심이 · Korea Safety',
+    appName: 'Musahi',
+    appSubtitle: '무사히 · Korea Safety',
     tagline: 'Civic-tech offline-first rebuild of 안전디딤돌 + Emergency Ready',
     nav: {
       alerts: 'Alerts',
@@ -243,8 +243,8 @@ export const translations = {
     },
   },
   zh: {
-    appName: 'Ansimi · 안심이',
-    appSubtitle: '韩国安心防灾',
+    appName: 'Musahi · 무사히',
+    appSubtitle: '韩国平安防灾',
     tagline: '韩国灾难安全应用(安全垫脚石 + Emergency Ready) 开源离线优先版',
     nav: {
       alerts: '灾难警报',
@@ -359,7 +359,7 @@ export const translations = {
     },
   },
   ja: {
-    appName: 'Ansimi · 안심이',
+    appName: 'Musahi · 무사히',
     appSubtitle: '韓国防災ガイド',
     tagline: '韓国防災アプリ(安全ディディムドル + Emergency Ready) オープンソース統合PWA',
     nav: {
