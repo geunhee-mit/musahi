@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  html {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
+      'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* 고령자·저시력자용 큰 글씨 & 고대비 접근성 모드 */
+html.a11y-large {
+  font-size: 19px;
+}
+
+html.a11y-large body {
+  background-color: #ffffff;
+  color: #020617;
+}
+
+html.a11y-large .a11y-card {
+  border-width: 2px;
+  border-color: #0f172a;
+}
+
+/* NERV 스타일 정전 대비 OLED 배터리 절전 다크모드 */
+html.dark-power-save body,
+html.dark-power-save .app-shell {
+  background-color: #020617 !important;
+  color: #f8fafc !important;
+}
+
+html.dark-power-save .a11y-card,
+html.dark-power-save .surface-card {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html.dark-power-save .a11y-card h2,
+html.dark-power-save .a11y-card h3,
+html.dark-power-save .a11y-card p,
+html.dark-power-save .a11y-card span:not([class*="text-white"]):not([class*="bg-"]),
+html.dark-power-save main h2 {
+  color: #f1f5f9;
+}
+
+html.dark-power-save nav[aria-label="Primary Navigation"] {
+  background-color: rgba(2, 6, 23, 0.96) !important;
+  border-color: #1e293b !important;
+}
+
+html.dark-power-save input,
+html.dark-power-save textarea {
+  background-color: #020617 !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+/* Leaflet map container stacking fix so SOS drawer always sits above map */
+.leaflet-container {
+  z-index: 10;
+  font-family: inherit;
+}

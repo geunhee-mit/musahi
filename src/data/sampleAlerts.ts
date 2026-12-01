@@ -1,0 +1,108 @@
+import type { SafetyAlert } from '../types/safety';
+
+export const SAMPLE_ALERTS: SafetyAlert[] = [
+  {
+    id: 'cbs-20261130-001',
+    serialNo: 240915,
+    createdAt: '2026-11-30 09:12',
+    severity: 'emergency',
+    category: 'earthquake',
+    regionKo: '서울특별시 전역, 경기도 일부',
+    region: {
+      ko: '서울특별시 전역 · 경기도 일부',
+      en: 'Seoul Metropolitan Area & parts of Gyeonggi',
+      zh: '首尔特别市全境及京畿道部分地区',
+      ja: 'ソウル特別市全域・京畿道の一部',
+    },
+    originalMessageKo:
+      '[기상청] 11월 30일 09:11 경기 북부 규모 4.2 지진발생/낙하물로부터 몸 보호, 진동 멈춘 후 야외 대피하며 여진주의',
+    message: {
+      ko: '[기상청] 11월 30일 09:11 경기 북부 규모 4.2 지진 발생. 낙하물로부터 몸을 보호하고, 진동이 멈춘 후 지진옥외대피장소로 대피하며 여진에 주의하세요.',
+      en: '[KMA] M4.2 Earthquake detected in Northern Gyeonggi at 09:11. Drop, cover, and protect your head from falling objects. Evacuate to an open outdoor area once shaking stops.',
+      zh: '[韩国气象厅] 11月30日09:11京畿北部发生4.2级地震。请注意防范坠落物保护头部，震动停止后撤离至室外避难场所并留意余震。',
+      ja: '[気象庁] 11月30日09:11 京畿北部でマグニチュード4.2の地震発生。落下物から身を守り、揺れが収まってから屋外避難所へ移動し余震に注意してください。',
+    },
+    lat: 37.5663,
+    lng: 126.9779,
+    radiusKm: 25,
+    source: 'sample',
+  },
+  {
+    id: 'cbs-20261130-002',
+    serialNo: 240912,
+    createdAt: '2026-11-30 08:40',
+    severity: 'urgent',
+    category: 'flood',
+    regionKo: '서울특별시 강남구, 서초구',
+    region: {
+      ko: '서울 강남구 · 서초구',
+      en: 'Gangnam-gu & Seocho-gu, Seoul',
+      zh: '首尔市江南区 · 瑞草区',
+      ja: 'ソウル江南区・瑞草区',
+    },
+    originalMessageKo:
+      '[강남구청] 집중호우로 인한 양재천·탄천 수위 상승 및 저지대 침수 우려. 반지하 주택 거주자 및 보행자는 즉시 안전지대로 대피 바랍니다.',
+    message: {
+      ko: '[강남구청] 집중호우로 양재천·탄천 수위가 상승하고 저지대 침수가 우려됩니다. 반지하 주택 거주자 및 보행자는 즉시 고지대 안전지대로 대피하세요.',
+      en: '[Gangnam-gu] Heavy rain rising Yangjaecheon/Tancheon water levels. Flood risk in low-lying & semi-basement areas. Move to higher ground immediately.',
+      zh: '[江南区厅] 强降雨导致良才川、炭川水位上涨，低洼及半地下住宅有浸水风险，请立即转移至高处安全地带。',
+      ja: '[江南区庁] 集中豪雨により良才川・炭川の水位上昇および低地浸水の恐れ。半地下住宅の居住者・歩行者は直ちに安全な高台へ避難してください。',
+    },
+    lat: 37.4979,
+    lng: 127.0276,
+    radiusKm: 6,
+    source: 'sample',
+  },
+  {
+    id: 'cbs-20261130-003',
+    serialNo: 240908,
+    createdAt: '2026-11-30 07:55',
+    severity: 'urgent',
+    category: 'wildfire',
+    regionKo: '부산광역시 해운대구 장산 일대',
+    region: {
+      ko: '부산 해운대구 장산 일대',
+      en: 'Jangsan area, Haeundae-gu, Busan',
+      zh: '釜山市海云台区长山一带',
+      ja: '釜山・海雲台区 萇山一帯',
+    },
+    originalMessageKo:
+      '[해운대구청] 오늘 07:45경 장산 인근 산불 발생. 입산객 및 인근 주민께서는 등산로 이용을 중단하고 안전한 곳으로 대피하시기 바랍니다.',
+    message: {
+      ko: '[해운대구청] 오늘 07:45경 장산 인근 산불 발생. 등산객 및 인근 주민은 즉시 입산을 중단하고 해운대 인근 대피소로 이동해 주세요.',
+      en: '[Haeundae-gu] Wildfire reported near Mt. Jangsan around 07:45. Hikers and nearby residents must leave trails immediately and evacuate to safe shelters.',
+      zh: '[海云台区厅] 今日07:45左右长山附近发生山火。请登山客和附近居民立即停止登山并撤离至安全避难所。',
+      ja: '[海雲台区庁] 本日07:45頃、萇山付近で山火事発生。登山客および周辺住民は直ちに下山し安全な場所へ避難してください。',
+    },
+    lat: 35.1587,
+    lng: 129.1604,
+    radiusKm: 5,
+    source: 'sample',
+  },
+  {
+    id: 'cbs-20261130-004',
+    serialNo: 240901,
+    createdAt: '2026-11-30 06:30',
+    severity: 'advisory',
+    category: 'heatcold',
+    regionKo: '제주특별자치도 산지 및 해안',
+    region: {
+      ko: '제주특별자치도 전역',
+      en: 'Jeju Special Self-Governing Province',
+      zh: '济州特别自治道全境',
+      ja: '済州特別自治道全域',
+    },
+    originalMessageKo:
+      '[제주도청] 한파주의보 및 강풍특보 발효 중. 야외활동 자제, 한파쉼터 이용 및 수도관 동파 예방에 유의하시기 바랍니다.',
+    message: {
+      ko: '[제주도청] 한파주의보 및 강풍특보 발효 중입니다. 야외활동을 자제하고 가까운 한파쉼터를 이용하며 시설물 안전에 유의하세요.',
+      en: '[Jeju Gov] Cold wave & strong wind advisory in effect. Limit outdoor activity, use nearby heating shelters, and secure outdoor items.',
+      zh: '[济州道厅] 寒潮与大风预警生效中。请减少户外活动，就近使用避寒中心并注意防寒保暖。',
+      ja: '[済州道庁] 寒波注意報・強風特報発令中。屋外活動を控え、最寄りの寒さシェルターを利用してください。',
+    },
+    lat: 33.4996,
+    lng: 126.5312,
+    radiusKm: 20,
+    source: 'sample',
+  },
+];
