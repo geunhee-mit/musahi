@@ -83,8 +83,8 @@ export function SheltersPage({
   const { displayedShelters, isPartialMatchFallback } = useMemo(() => {
     const byType = shelters.filter((s) => (typeFilter === 'all' ? true : s.type === typeFilter));
     const exact = byType
-      .filter((s) => (petOnly ? s.petFriendly : true))
-      .filter((s) => (wheelchairOnly ? s.wheelchairAccessible : true));
+      .filter((s) => (petOnly ? s.petFriendly === 'yes' : true))
+      .filter((s) => (wheelchairOnly ? s.wheelchairAccessible === 'yes' : true));
 
     const source = exact.length > 0 ? exact : byType;
     const isFallback = exact.length === 0 && (petOnly || wheelchairOnly) && byType.length > 0;
@@ -285,7 +285,9 @@ export function SheltersPage({
                     </span>
                   </div>
                   <h3 className="mt-1.5 text-base font-extrabold text-slate-900">{shelter.name[locale]}</h3>
-                  <p className="text-xs text-slate-600">{shelter.entranceNote[locale]}</p>
+                  <p className="text-xs text-slate-600">
+                    {shelter.entranceNote ? shelter.entranceNote[locale] : shelter.address[locale]}
+                  </p>
                 </div>
 
                 <div className="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-right">
@@ -312,23 +314,45 @@ export function SheltersPage({
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 ${
-                    shelter.petFriendly ? 'bg-amber-100 text-amber-900' : 'bg-rose-50 text-rose-800'
+                    shelter.petFriendly === 'yes'
+                      ? 'bg-amber-100 text-amber-900'
+                      : shelter.petFriendly === 'no'
+                        ? 'bg-rose-50 text-rose-800'
+                        : 'bg-slate-100 text-slate-500'
                   }`}
                 >
                   <PawPrint className="h-3.5 w-3.5" />
-                  {shelter.petFriendly
+                  {shelter.petFriendly === 'yes'
                     ? PET_LABEL[locale]
-                    : locale === 'ko'
-                      ? '반려동물 불가'
-                      : 'No Pets'}
+                    : shelter.petFriendly === 'no'
+                      ? locale === 'ko'
+                        ? '반려동물 불가'
+                        : 'No Pets'
+                      : locale === 'ko'
+                        ? '반려동물 미확인'
+                        : 'Pets: Unverified'}
                 </span>
-                {shelter.wheelchairAccessible && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-emerald-800">
-                    <Accessibility className="h-3.5 w-3.5" />
-                    {t.shelters.wheelchair}
-                  </span>
-                )}
-                {shelter.open24h && (
+                <span
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 ${
+                    shelter.wheelchairAccessible === 'yes'
+                      ? 'bg-emerald-50 text-emerald-800'
+                      : shelter.wheelchairAccessible === 'no'
+                        ? 'bg-rose-50 text-rose-800'
+                        : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  <Accessibility className="h-3.5 w-3.5" />
+                  {shelter.wheelchairAccessible === 'yes'
+                    ? t.shelters.wheelchair
+                    : shelter.wheelchairAccessible === 'no'
+                      ? locale === 'ko'
+                        ? '휠체어 불가'
+                        : 'No Wheelchair'
+                      : locale === 'ko'
+                        ? '휠체어 미확인'
+                        : 'Wheelchair: Unverified'}
+                </span>
+                {shelter.open24h === 'yes' && (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-1 text-blue-800">
                     <Clock className="h-3.5 w-3.5" />
                     {t.shelters.open24h}

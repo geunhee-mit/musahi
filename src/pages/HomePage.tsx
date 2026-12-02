@@ -106,8 +106,8 @@ export function HomePage({
       .map((s) => {
         const distKm = getDistanceKm(userLocation, s);
         const bearingDeg = getBearingDeg(userLocation, s);
-        const wheelchairOk = !needsWheelchair || s.wheelchairAccessible;
-        const petOk = !needsPet || s.petFriendly;
+        const wheelchairOk = !needsWheelchair || s.wheelchairAccessible === 'yes';
+        const petOk = !needsPet || s.petFriendly === 'yes';
         const exactMatch = wheelchairOk && petOk;
         const matchScore = (wheelchairOk ? 1 : 0) + (petOk ? 1 : 0);
         return { shelter: s, distKm, bearingDeg, exactMatch, matchScore, wheelchairOk, petOk };
@@ -216,9 +216,17 @@ export function HomePage({
             <div className="mt-2 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-black text-slate-950">{topShelter.shelter.name[locale]}</h3>
-                <p className="mt-0.5 text-xs text-slate-600">{topShelter.shelter.entranceNote[locale]}</p>
-                <p className="mt-1 text-xs font-bold text-blue-800">
-                  {topShelter.shelter.departmentKo} · {topShelter.shelter.weekdayPhone}
+                <p className="mt-0.5 text-xs text-slate-600">
+                  {topShelter.shelter.entranceNote
+                    ? topShelter.shelter.entranceNote[locale]
+                    : topShelter.shelter.address[locale]}
+                </p>
+                <p className="mt-1 text-xs font-bold text-slate-500">
+                  {topShelter.shelter.departmentKo && topShelter.shelter.weekdayPhone
+                    ? `${topShelter.shelter.departmentKo} · ${topShelter.shelter.weekdayPhone}`
+                    : locale === 'ko'
+                      ? '접근성·담당부서 현장 미확인 (탭하여 상세 확인)'
+                      : 'Accessibility & office unverified (tap for details)'}
                 </p>
               </div>
               <div className="shrink-0 rounded-2xl bg-slate-100 px-3 py-2 text-right">
@@ -400,7 +408,11 @@ export function HomePage({
                     </span>
                   )}
                 </div>
-                <div className="mt-0.5 truncate text-xs text-slate-600">{item.shelter.entranceNote[locale]}</div>
+                <div className="mt-0.5 truncate text-xs text-slate-600">
+                  {item.shelter.entranceNote
+                    ? item.shelter.entranceNote[locale]
+                    : item.shelter.address[locale]}
+                </div>
               </div>
               <div className="shrink-0 text-right">
                 <div className="text-sm font-black text-slate-900">{formatDistance(item.distKm)}</div>

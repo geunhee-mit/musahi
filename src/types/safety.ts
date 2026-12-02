@@ -80,18 +80,18 @@ export interface Shelter {
   lng: number;
   capacity: number;
   isUnderground: boolean;
-  wheelchairAccessible: boolean;
-  petFriendly: boolean;
-  open24h: boolean;
+  wheelchairAccessible: VerifyState;
+  petFriendly: VerifyState;
+  open24h: VerifyState;
   cityTag: string;
-  // 2026 당옆공 P1 시민 관점 대피소 상세 속성
-  departmentKo: string;
-  weekdayPhone: string;
-  nightPhone: string;
-  entranceNote: LocalizedText;
+  // 시민 현장검증 전에는 undefined / 'unknown' (절대 임의 추정값 기재 금지)
+  departmentKo?: string;
+  weekdayPhone?: string;
+  nightPhone?: string;
+  entranceNote?: LocalizedText;
   signage: VerifyState;
   ramp: VerifyState;
-  elevatorNote: LocalizedText;
+  elevatorNote?: LocalizedText;
   accessibleRestroom: VerifyState;
   shower: VerifyState;
   verifiedAt?: string;
