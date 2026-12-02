@@ -7,10 +7,10 @@ import type {
   SafetyAlert,
   Shelter,
 } from '../types/safety';
+import { classifyAlertUrgency, classifyEvacuationAction } from './alertClassifier';
 import { resolveKoreanRegionPoint } from './koreaRegions';
 import { offlineStore } from './offlineStore';
 
-// 환경변수가 설정되어 있으면 해당 URL을 사용하고, 기본값으로 동일 오리진 /api/safetydata(로컬 dev 프록시 & 배포 Edge Function)를 호출합니다.
 const CUSTOM_PROXY_URL = import.meta.env.VITE_SAFETYDATA_PROXY_URL as string | undefined;
 const API_ENDPOINT = CUSTOM_PROXY_URL || '/api/safetydata';
 
@@ -31,18 +31,24 @@ function mapCategory(dst: string, msg: string): DisasterCategory {
   return 'heatcold';
 }
 
-/**
- * 행정안전부 재난안전데이터공유플랫폼 (safetydata.go.kr) DSSP-IF-00247 응답을
- * 앱 내부 SafetyAlert 모델로 변환합니다.
- */
 export function normalizeSafetyDataAlert(raw: RawSafetyDataAlert): SafetyAlert {
-  const point = resolveKoreanRegionPoint(raw.RCPTN_RGN_NM || raw.MSG_CN);
+  const rawStepKo = raw.EMRG_STEP_NM || '안전안내';
+  const dstSeKo = raw.DST_SE_NM || '';
+  const msgKo = raw.MSG_CN || '';
+  const category = mapCategory(dstSeKo, msgKo);
+  const urgency = classifyAlertUrgency(rawStepKo, dstSeKo, msgKo);
+  const evacuationAction = classifyEvacuationAction(category, msgKo);
+  const point = resolveKoreanRegionPoint(raw.RCPTN_RGN_NM || msgKo);
+
   return {
     id: `cbs-live-${raw.SN}`,
     serialNo: raw.SN,
     createdAt: (raw.CRT_DT || '').replace(/\//g, '-').slice(0, 16),
-    severity: mapSeverity(raw.EMRG_STEP_NM || ''),
-    category: mapCategory(raw.DST_SE_NM || '', raw.MSG_CN || ''),
+    severity: mapSeverity(rawStepKo),
+    urgency,
+    evacuationAction,
+    rawStepKo,
+    category,
     regionKo: raw.RCPTN_RGN_NM || '대한민국',
     region: {
       ko: raw.RCPTN_RGN_NM || '대한민국',
@@ -50,12 +56,12 @@ export function normalizeSafetyDataAlert(raw: RawSafetyDataAlert): SafetyAlert {
       zh: raw.RCPTN_RGN_NM || '韩国',
       ja: raw.RCPTN_RGN_NM || '韓国',
     },
-    originalMessageKo: raw.MSG_CN || '',
+    originalMessageKo: msgKo,
     message: {
-      ko: raw.MSG_CN || '',
-      en: `[MOIS Alert] ${raw.MSG_CN || ''}`,
-      zh: `[韩国灾难警报] ${raw.MSG_CN || ''}`,
-      ja: `[韓国災害速報] ${raw.MSG_CN || ''}`,
+      ko: msgKo,
+      en: `[MOIS ${urgency} · Auto] ${msgKo}`,
+      zh: `[韩国灾难警报 ${urgency}] ${msgKo}`,
+      ja: `[韓国災害速報 ${urgency}] ${msgKo}`,
     },
     lat: point.lat,
     lng: point.lng,

@@ -1,18 +1,22 @@
-import { BellRing, BookOpen, ClipboardCheck, MapPin } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Home, MapPin } from 'lucide-react';
 import type { TranslationDict } from '../i18n/translations';
+import type { Locale } from '../types/safety';
 
-export type NavTab = 'alerts' | 'shelters' | 'guides' | 'plan';
+export type NavTab = 'home' | 'shelters' | 'guides' | 'plan';
 
 interface BottomNavProps {
   t: TranslationDict;
+  locale: Locale;
   activeTab: NavTab;
   onSelect: (tab: NavTab) => void;
-  emergencyCount: number;
+  l1Count: number;
 }
 
-export function BottomNav({ t, activeTab, onSelect, emergencyCount }: BottomNavProps) {
-  const items: { id: NavTab; label: string; icon: typeof BellRing; badge?: number }[] = [
-    { id: 'alerts', label: t.nav.alerts, icon: BellRing, badge: emergencyCount },
+export function BottomNav({ t, locale, activeTab, onSelect, l1Count }: BottomNavProps) {
+  const homeLabel = { ko: '홈', en: 'Home', zh: '首页', ja: 'ホーム' }[locale];
+
+  const items: { id: NavTab; label: string; icon: typeof Home; badge?: number }[] = [
+    { id: 'home', label: homeLabel, icon: Home, badge: l1Count },
     { id: 'shelters', label: t.nav.shelters, icon: MapPin },
     { id: 'guides', label: t.nav.guides, icon: BookOpen },
     { id: 'plan', label: t.nav.plan, icon: ClipboardCheck },

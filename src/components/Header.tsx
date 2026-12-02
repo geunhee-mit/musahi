@@ -1,4 +1,4 @@
-import { Compass, Eye, Globe, Moon, PhoneCall, Sun, Wifi, WifiOff } from 'lucide-react';
+import { Compass, Eye, Globe, Moon, PhoneCall, SlidersHorizontal, Sun, Wifi, WifiOff } from 'lucide-react';
 import { LOCALE_LABELS, type TranslationDict } from '../i18n/translations';
 import type { Locale } from '../types/safety';
 
@@ -13,6 +13,7 @@ interface HeaderProps {
   onToggleA11y: () => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
+  onOpenOnboarding: () => void;
   onOpenSOS: () => void;
 }
 
@@ -29,6 +30,7 @@ export function Header({
   onToggleA11y,
   darkMode,
   onToggleDarkMode,
+  onOpenOnboarding,
   onOpenSOS,
 }: HeaderProps) {
   return (
@@ -111,6 +113,16 @@ export function Header({
               ))}
             </select>
           </div>
+
+          {/* Profile Query Settings */}
+          <button
+            type="button"
+            onClick={onOpenOnboarding}
+            title={locale === 'ko' ? '내 조건 설정' : 'My Profile Conditions'}
+            className="flex items-center rounded-full bg-slate-800 p-1.5 text-slate-200 transition hover:bg-slate-700"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+          </button>
 
           {/* Emergency SOS Button */}
           <button

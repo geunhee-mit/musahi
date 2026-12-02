@@ -1,7 +1,7 @@
-import { Check, Copy, HandHelping, MessageSquareWarning, PhoneCall, Volume2, X } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Copy, HandHelping, MessageSquareWarning, PhoneCall, ShieldCheck, Volume2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { TranslationDict } from '../i18n/translations';
-import type { GeoPoint, Locale, LocalizedText } from '../types/safety';
+import type { GeoPoint, Locale, LocalizedText, Shelter } from '../types/safety';
 
 interface SOSDrawerProps {
   open: boolean;
@@ -9,7 +9,9 @@ interface SOSDrawerProps {
   t: TranslationDict;
   locale: Locale;
   userLocation: GeoPoint;
+  nearestShelter?: Shelter;
   medicalNotes: string;
+  defaultShowTab?: boolean;
 }
 
 type SituationKey = 'fire' | 'medical' | 'trapped' | 'earthquake';
@@ -80,16 +82,32 @@ const SHOW_CARDS: ShowCard[] = [
   },
 ];
 
-export function SOSDrawer({ open, onClose, t, locale, userLocation, medicalNotes }: SOSDrawerProps) {
-  const [tab, setTab] = useState<'sos' | 'show'>('sos');
+export function SOSDrawer({
+  open,
+  onClose,
+  t,
+  locale,
+  userLocation,
+  nearestShelter,
+  medicalNotes,
+  defaultShowTab = false,
+}: SOSDrawerProps) {
+  const [tab, setTab] = useState<'sos' | 'show'>(defaultShowTab ? 'show' : 'sos');
   const [situation, setSituation] = useState<SituationKey>('medical');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setTab(defaultShowTab ? 'show' : 'sos');
+    }
+  }, [open, defaultShowTab]);
 
   if (!open) return null;
 
   const latStr = userLocation.lat.toFixed(5);
   const lngStr = userLocation.lng.toFixed(5);
-  const smsBody = `[119 긴급문자신고] ${SITUATION_KO_TEXT[situation]} 현재 GPS 위치: 위도 ${latStr}, 경도 ${lngStr} (https://maps.google.com/?q=${latStr},${lngStr}) / 통화가 어렵습니다.`;
+  const landmarkPart = nearestShelter ? `인근 기준: ${nearestShelter.name.ko} (${nearestShelter.addressKo}) 부근 / ` : '';
+  const smsBody = `[119 긴급문자신고] ${SITUATION_KO_TEXT[situation]} ${landmarkPart}GPS: 위도 ${latStr}, 경도 ${lngStr} (https://maps.google.com/?q=${latStr},${lngStr}) / 통화가 어렵습니다.`;
   const smsHref = `sms:119?body=${encodeURIComponent(smsBody)}`;
 
   const handleCopy = async () => {
@@ -132,6 +150,13 @@ export function SOSDrawer({ open, onClose, t, locale, userLocation, medicalNotes
     ja: '119/112 通報・SMS',
   };
 
+  const legalReassurance: LocalizedText = {
+    ko: '',
+    en: '119 emergency rescue & disaster shelters are free regardless of visa/immigration status (exempt from immigration reporting under Immigration Act Enforcement Decree Art. 92-2).',
+    zh: '无论签证或居留身份如何，韩国119急救救援与灾害避难所均免费提供保护，且免除出入境通报义务（出入境管理法施行令第92条之2）。',
+    ja: '在留資格・ビザの有無にかかわらず、119救急救助・災害避難所は無料で保護され、出入国通報義務の対象外です（出入国管理法施行令第92条の2）。',
+  };
+
   return (
     <div
       role="dialog"
@@ -140,6 +165,14 @@ export function SOSDrawer({ open, onClose, t, locale, userLocation, medicalNotes
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 text-slate-900 shadow-2xl sm:rounded-3xl">
+        {/* Foreigner Legal Reassurance */}
+        {locale !== 'ko' && (
+          <div className="mb-3 rounded-xl border border-emerald-300 bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-950">
+            <ShieldCheck className="mr-1 inline h-4 w-4 text-emerald-600" />
+            {legalReassurance[locale]}
+          </div>
+        )}
+
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
@@ -159,7 +192,7 @@ export function SOSDrawer({ open, onClose, t, locale, userLocation, medicalNotes
           </button>
         </div>
 
-        {/* Mode Switcher: Call/SMS vs Safety-tips Show & Speak Cards */}
+        {/* Mode Switcher */}
         <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
           <button
             type="button"
@@ -185,7 +218,6 @@ export function SOSDrawer({ open, onClose, t, locale, userLocation, medicalNotes
 
         {tab === 'sos' ? (
           <>
-            {/* One-tap Direct Calls */}
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               <a
                 href="tel:119"
@@ -217,7 +249,6 @@ export function SOSDrawer({ open, onClose, t, locale, userLocation, medicalNotes
               </a>
             </div>
 
-            {/* 119 Korean SMS Generator */}
             <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
               <div className="flex items-center gap-2 font-bold text-rose-900">
                 <MessageSquareWarning className="h-4 w-4 text-rose-600" />
@@ -267,12 +298,11 @@ export function SOSDrawer({ open, onClose, t, locale, userLocation, medicalNotes
             </div>
           </>
         ) : (
-          /* Safety tips Style Show & Speak Communication Cards */
           <div className="mt-4 space-y-2.5">
             {medicalNotes.trim() && (
               <div className="rounded-2xl border-2 border-rose-500 bg-rose-50 p-3.5">
                 <div className="text-[11px] font-extrabold uppercase text-rose-700">
-                  {locale === 'ko' ? '내 의료 메모 (구급대원에게 보여주세요)' : 'My Medical Notes (Show to Rescuers)'}
+                  {locale === 'ko' ? '내 의료·감각 메모 (구급대원에게 보여주세요)' : 'My Medical / Sensory Notes'}
                 </div>
                 <div className="mt-1 text-base font-black text-slate-950">{medicalNotes}</div>
               </div>

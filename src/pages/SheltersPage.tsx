@@ -1,17 +1,18 @@
 import {
   Accessibility,
+  AlertCircle,
   Building2,
   Clock,
   Compass,
   Crosshair,
   ExternalLink,
+  Info,
   List,
   Map as MapIcon,
   PawPrint,
   Users,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { ShelterMap } from '../components/ShelterMap';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { TranslationDict } from '../i18n/translations';
 import {
   PRESET_LOCATIONS,
@@ -21,15 +22,22 @@ import {
   getCompassLabel,
   getDistanceKm,
 } from '../services/geo';
-import type { GeoPoint, Locale, LocalizedText, Shelter, ShelterType } from '../types/safety';
+import type { GeoPoint, Locale, LocalizedText, Shelter, ShelterType, UserProfileTag } from '../types/safety';
+
+// Lazy-load Leaflet map chunk so initial Home bundle stays ultra-lightweight
+const LazyShelterMap = lazy(() =>
+  import('../components/ShelterMap').then((m) => ({ default: m.ShelterMap })),
+);
 
 interface SheltersPageProps {
   t: TranslationDict;
   locale: Locale;
   shelters: Shelter[];
   userLocation: GeoPoint;
+  profileTags: UserProfileTag[];
   onChangeLocation: (point: GeoPoint) => void;
   onRequestGPS: () => void;
+  onOpenShelterDetail: (shelter: Shelter) => void;
   isOffline: boolean;
 }
 
@@ -52,27 +60,44 @@ export function SheltersPage({
   locale,
   shelters,
   userLocation,
+  profileTags,
   onChangeLocation,
   onRequestGPS,
+  onOpenShelterDetail,
   isOffline,
 }: SheltersPageProps) {
+  const isVisualImpaired = profileTags.includes('visual');
+
   const [typeFilter, setTypeFilter] = useState<'all' | ShelterType>('all');
-  const [petOnly, setPetOnly] = useState(false);
-  const [wheelchairOnly, setWheelchairOnly] = useState(false);
-  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+  const [petOnly, setPetOnly] = useState<boolean>(() => profileTags.includes('pet'));
+  const [wheelchairOnly, setWheelchairOnly] = useState<boolean>(() => profileTags.includes('wheelchair'));
+  const [viewMode, setViewMode] = useState<'map' | 'list'>(() => (isVisualImpaired ? 'list' : 'map'));
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const sortedShelters = useMemo(() => {
-    return shelters
-      .filter((s) => (typeFilter === 'all' ? true : s.type === typeFilter))
+  useEffect(() => {
+    if (isVisualImpaired) {
+      setViewMode('list');
+    }
+  }, [isVisualImpaired]);
+
+  const { displayedShelters, isPartialMatchFallback } = useMemo(() => {
+    const byType = shelters.filter((s) => (typeFilter === 'all' ? true : s.type === typeFilter));
+    const exact = byType
       .filter((s) => (petOnly ? s.petFriendly : true))
-      .filter((s) => (wheelchairOnly ? s.wheelchairAccessible : true))
+      .filter((s) => (wheelchairOnly ? s.wheelchairAccessible : true));
+
+    const source = exact.length > 0 ? exact : byType;
+    const isFallback = exact.length === 0 && (petOnly || wheelchairOnly) && byType.length > 0;
+
+    const mapped = source
       .map((s) => ({
         shelter: s,
         distanceKm: getDistanceKm(userLocation, s),
         bearingDeg: getBearingDeg(userLocation, s),
       }))
       .sort((a, b) => a.distanceKm - b.distanceKm);
+
+    return { displayedShelters: mapped, isPartialMatchFallback: isFallback };
   }, [shelters, typeFilter, petOnly, wheelchairOnly, userLocation]);
 
   const typeLabel = (type: ShelterType) => {
@@ -84,7 +109,6 @@ export function SheltersPage({
 
   return (
     <section aria-labelledby="shelters-heading" className="space-y-4">
-      {/* Header + View Switcher */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 id="shelters-heading" className="text-xl font-extrabold text-slate-900">
@@ -140,7 +164,7 @@ export function SheltersPage({
         ))}
       </div>
 
-      {/* Shelter Type + Inclusive Accessibility/Pet Filters (Readiness TW + Ansimi Sheet) */}
+      {/* Filters */}
       <div className="space-y-2">
         <div className="flex flex-wrap gap-1.5">
           {(['all', 'civil_defense', 'earthquake', 'climate', 'medical'] as const).map((type) => {
@@ -191,22 +215,45 @@ export function SheltersPage({
         </div>
       </div>
 
-      {/* Interactive Map */}
+      {/* Partial Match Fallback Notice */}
+      {isPartialMatchFallback && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <span>
+            {locale === 'ko'
+              ? '선택한 모든 조건을 동시에 충족하는 대피소가 없어, 가장 가까운 부분 충족 대피소와 결손 항목을 표시합니다.'
+              : 'No shelter matches all selected conditions simultaneously. Showing nearest partial matches with missing attributes clearly marked.'}
+          </span>
+        </div>
+      )}
+
+      {/* Lazy-Loaded Interactive Map */}
       {viewMode === 'map' && (
-        <ShelterMap
-          shelters={sortedShelters.map((x) => x.shelter)}
-          userLocation={userLocation}
-          locale={locale}
-          t={t}
-          selectedShelterId={selectedId}
-          onSelectShelter={setSelectedId}
-          isOffline={isOffline}
-        />
+        <Suspense
+          fallback={
+            <div className="flex h-[340px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-xs font-bold text-slate-500">
+              {locale === 'ko' ? '지도 불러오는 중...' : 'Loading map...'}
+            </div>
+          }
+        >
+          <LazyShelterMap
+            shelters={displayedShelters.map((x) => x.shelter)}
+            userLocation={userLocation}
+            locale={locale}
+            t={t}
+            selectedShelterId={selectedId}
+            onSelectShelter={setSelectedId}
+            isOffline={isOffline}
+          />
+        </Suspense>
       )}
 
       {/* Ranked Nearest Shelters List */}
       <div className="space-y-3">
-        {sortedShelters.map(({ shelter, distanceKm, bearingDeg }) => {
+        {displayedShelters.map(({ shelter, distanceKm, bearingDeg }) => {
           const links = buildExternalMapLinks(shelter.lat, shelter.lng, shelter.name.ko);
           const compass = getCompassLabel(bearingDeg, locale);
           const isSelected = selectedId === shelter.id;
@@ -221,16 +268,26 @@ export function SheltersPage({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span
-                    className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${TYPE_BADGE[shelter.type]}`}
-                  >
-                    {typeLabel(shelter.type)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${TYPE_BADGE[shelter.type]}`}
+                    >
+                      {typeLabel(shelter.type)}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                      {shelter.stayType === 'overnight'
+                        ? locale === 'ko'
+                          ? '숙박 가능'
+                          : 'Overnight'
+                        : locale === 'ko'
+                          ? '단기 피난'
+                          : 'Short-term'}
+                    </span>
+                  </div>
                   <h3 className="mt-1.5 text-base font-extrabold text-slate-900">{shelter.name[locale]}</h3>
-                  <p className="text-xs text-slate-600">{shelter.address[locale]}</p>
+                  <p className="text-xs text-slate-600">{shelter.entranceNote[locale]}</p>
                 </div>
 
-                {/* Offline-resilient Compass & Distance Pill */}
                 <div className="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-right">
                   <div className="text-base font-black text-slate-900">{formatDistance(distanceKm)}</div>
                   <div className="mt-0.5 flex items-center justify-end gap-1 text-[11px] font-bold text-rose-700">
@@ -243,23 +300,28 @@ export function SheltersPage({
                 </div>
               </div>
 
-              {/* Metadata Tags */}
-              <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-600">
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
                 <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1">
                   <Users className="h-3.5 w-3.5" />
-                  {t.shelters.capacity} {shelter.capacity.toLocaleString()}
+                  {shelter.capacity.toLocaleString()}
                   {t.shelters.people}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1">
                   <Building2 className="h-3.5 w-3.5" />
                   {shelter.isUnderground ? t.shelters.underground : t.shelters.outdoor}
                 </span>
-                {shelter.petFriendly && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-amber-900">
-                    <PawPrint className="h-3.5 w-3.5" />
-                    {PET_LABEL[locale]}
-                  </span>
-                )}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 ${
+                    shelter.petFriendly ? 'bg-amber-100 text-amber-900' : 'bg-rose-50 text-rose-800'
+                  }`}
+                >
+                  <PawPrint className="h-3.5 w-3.5" />
+                  {shelter.petFriendly
+                    ? PET_LABEL[locale]
+                    : locale === 'ko'
+                      ? '반려동물 불가'
+                      : 'No Pets'}
+                </span>
                 {shelter.wheelchairAccessible && (
                   <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-emerald-800">
                     <Accessibility className="h-3.5 w-3.5" />
@@ -274,8 +336,18 @@ export function SheltersPage({
                 )}
               </div>
 
-              {/* External Map App Deep-Links */}
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenShelterDetail(shelter);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                  {locale === 'ko' ? '상세·담당부서·결손정보' : 'Details & Contact'}
+                </button>
                 <a
                   href={links.naver}
                   target="_blank"
@@ -294,16 +366,6 @@ export function SheltersPage({
                   className="inline-flex items-center gap-1 rounded-lg bg-[#fee500] px-2.5 py-1.5 text-xs font-bold text-slate-900 hover:opacity-90"
                 >
                   {t.shelters.kakaoMap}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-                <a
-                  href={links.google}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white hover:opacity-90"
-                >
-                  {t.shelters.googleMap}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>

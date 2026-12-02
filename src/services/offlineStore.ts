@@ -4,6 +4,8 @@ const KEYS = {
   locale: 'safekorea_locale_v1',
   a11y: 'safekorea_a11y_v1',
   darkMode: 'ansimi_dark_powersave_v1',
+  onboardingDone: 'musahi_onboarding_done_v1',
+  preferShowCard: 'musahi_prefer_show_card_v1',
   kit: 'safekorea_kit_checked_v1',
   customKit: 'ansimi_custom_kit_v1',
   profileTags: 'ansimi_profile_tags_v1',
@@ -40,7 +42,7 @@ function safeWrite(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage quota errors in private browsing
+    // Ignore storage quota errors
   }
 }
 
@@ -56,6 +58,20 @@ export const offlineStore = {
   },
   setLocale(locale: Locale): void {
     safeWrite(KEYS.locale, locale);
+  },
+
+  getOnboardingDone(): boolean {
+    return safeRead<boolean>(KEYS.onboardingDone, false);
+  },
+  setOnboardingDone(done: boolean): void {
+    safeWrite(KEYS.onboardingDone, done);
+  },
+
+  getPreferShowCard(): boolean {
+    return safeRead<boolean>(KEYS.preferShowCard, false);
+  },
+  setPreferShowCard(prefer: boolean): void {
+    safeWrite(KEYS.preferShowCard, prefer);
   },
 
   getA11yMode(): boolean {

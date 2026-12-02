@@ -1,11 +1,14 @@
 import type { LocalizedText, SurvivalKitItem, UserProfileTag } from '../types/safety';
 
 export const USER_PROFILE_TAGS: { id: UserProfileTag; label: LocalizedText }[] = [
-  { id: 'pet', label: { ko: '반려동물', en: 'Pet Owner', zh: '养宠家庭', ja: 'ペット同伴' } },
+  { id: 'wheelchair', label: { ko: '휠체어·유모차', en: 'Wheelchair / Stroller', zh: '轮椅/婴儿车', ja: '車椅子・ベビーカー' } },
+  { id: 'visual', label: { ko: '시각장애', en: 'Visual Impairment', zh: '视觉障碍', ja: '視覚障害' } },
+  { id: 'hearing', label: { ko: '청각·언어', en: 'Deaf / HoH', zh: '听障/语障', ja: '聴覚・言語障害' } },
+  { id: 'developmental', label: { ko: '발달·감각 지원', en: 'Neuro / Sensory Support', zh: '发育/感官支持', ja: '発達・感覚サポート' } },
   { id: 'infant', label: { ko: '영유아', en: 'Infant / Child', zh: '婴幼儿', ja: '乳幼児' } },
-  { id: 'medical', label: { ko: '만성질환(당뇨·천식 등)', en: 'Medical Condition', zh: '慢性病患者', ja: '持病あり' } },
-  { id: 'wheelchair', label: { ko: '휠체어·이동약자', en: 'Wheelchair / Mobility', zh: '轮椅/行动不便', ja: '車椅子・移動支援' } },
   { id: 'pregnant', label: { ko: '임산부', en: 'Pregnant', zh: '孕妇', ja: '妊婦' } },
+  { id: 'pet', label: { ko: '반려동물', en: 'Pet Owner', zh: '养宠家庭', ja: 'ペット同伴' } },
+  { id: 'medical', label: { ko: '만성질환(복용약)', en: 'Medical Condition', zh: '慢性病患者', ja: '持病・常備薬' } },
   { id: 'semibasement', label: { ko: '반지하·저지대', en: 'Semi-basement / Low', zh: '半地下/低洼区', ja: '半地下・低地' } },
   { id: 'highrise', label: { ko: '고층 거주', en: 'High-Rise', zh: '高层住宅', ja: '高層階居住' } },
   { id: 'foreigner', label: { ko: '외국인·여행객', en: 'Foreigner / Visitor', zh: '外籍/旅客', ja: '外国人・旅行者' } },
@@ -139,6 +142,30 @@ export const SURVIVAL_KIT_ITEMS: SurvivalKitItem[] = [
     profileTag: 'highrise',
     label: { ko: '[고층 거주] 완강기 위치 확인 · 미끄럼방지 운동화 · 연기대피용 방연마스크', en: '[High-Rise] Check descending lifeline, sturdy shoes & smoke hood', zh: '[高层] 确认缓降器位置、防滑鞋与防烟面罩', ja: '[高層階] 避難器具の位置確認・スニーカー・防煙マスク' },
     note: { ko: '엘리베이터 정지 시 수십 층 계단 하강을 위한 편한 신발 필수', en: 'Sturdy shoes for walking down many flights of stairs', zh: '停电走数十层楼梯必备防滑运动鞋', ja: '停電時の階段避難に歩きやすい靴が必須' },
+  },
+  {
+    id: 'tailored_developmental',
+    category: 'hygiene_warmth',
+    essential: true,
+    profileTag: 'developmental',
+    label: { ko: '[발달·감각 지원] 노이즈캔슬링 이어머프 · 압박조끼/애착담요 · 안정 카드', en: '[Sensory] Noise-canceling earmuffs, weighted vest/blanket & calm card', zh: '[感官支持] 降噪耳罩、减压背心/安抚毯与情绪安抚卡', ja: '[感覚サポート] イヤーマフ・安心毛布・落ち着きカード' },
+    note: { ko: '대피소 소음·인파로 인한 감각 과부하 예방 (2025 당사자 인터뷰 반영)', en: 'Prevents sensory overload in noisy shelters', zh: '预防避难所噪音引发的感官过载', ja: '避難所の騒音による感覚過負荷を予防' },
+  },
+  {
+    id: 'tailored_visual',
+    category: 'comms_light',
+    essential: true,
+    profileTag: 'visual',
+    label: { ko: '[시각장애] 예비 흰지팡이 · 점자/음성 비상연락카드 · 안내견 사료/인식표', en: '[Visual] Spare white cane, tactile/audio contact card & guide dog supplies', zh: '[视障] 备用盲杖、盲文联系卡与导盲犬用品', ja: '[視覚障害] 予備の白杖・点字連絡カード・盲導犬用品' },
+    note: { ko: '지도 탭 진입 시 자동으로 스크린리더 텍스트 목록이 열립니다', en: 'Map tab automatically opens in screen-reader list view', zh: '进入地图标签时将自动切换为无障碍文字列表', ja: '地図タブは自動的に読み上げ対応リスト表示になります' },
+  },
+  {
+    id: 'tailored_hearing',
+    category: 'comms_light',
+    essential: true,
+    profileTag: 'hearing',
+    label: { ko: '[청각·언어] 보청기 예비 배터리 · 필기도구(방수펜/메모장) · SOS 보여주기 카드', en: '[Deaf/HoH] Hearing aid batteries, waterproof pen/pad & Show Cards', zh: '[听障] 助听器备用电池、防水纸笔与出示卡片', ja: '[聴覚] 補聴器予備電池・防水メモ帳・見せるカード' },
+    note: { ko: '119 문자신고 및 보여주기 카드를 오프라인에서도 즉시 쓸 수 있습니다', en: '119 Korean SMS & Show Cards work 100% offline', zh: '119韩语短信和出示卡片支持完全离线使用', ja: '119韓国語SMSと見せるカードはオフライン対応' },
   },
   {
     id: 'tailored_foreigner',

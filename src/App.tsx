@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BottomNav, type NavTab } from './components/BottomNav';
 import { Header } from './components/Header';
+import { OnboardingModal } from './components/OnboardingModal';
 import { SOSDrawer } from './components/SOSDrawer';
+import { ShelterDetailModal } from './components/ShelterDetailModal';
 import { translations } from './i18n/translations';
 import { AlertsPage } from './pages/AlertsPage';
 import { GuidesPage } from './pages/GuidesPage';
+import { HomePage } from './pages/HomePage';
 import { PlanPage } from './pages/PlanPage';
 import { SheltersPage } from './pages/SheltersPage';
-import { PRESET_LOCATIONS } from './services/geo';
+import { PRESET_LOCATIONS, getDistanceKm } from './services/geo';
 import { offlineStore } from './services/offlineStore';
 import { fetchAlerts, getBundledShelters } from './services/safetyDataAdapter';
 import type {
@@ -17,6 +20,7 @@ import type {
   GeoPoint,
   Locale,
   SafetyAlert,
+  Shelter,
   UserProfileTag,
 } from './types/safety';
 
@@ -24,8 +28,18 @@ export default function App() {
   const [locale, setLocale] = useState<Locale>(() => offlineStore.getLocale());
   const [a11yMode, setA11yMode] = useState<boolean>(() => offlineStore.getA11yMode());
   const [darkMode, setDarkMode] = useState<boolean>(() => offlineStore.getDarkMode());
-  const [activeTab, setActiveTab] = useState<NavTab>('alerts');
+  const [preferShowCard, setPreferShowCard] = useState<boolean>(() => offlineStore.getPreferShowCard());
+
+  const [onboardingDone, setOnboardingDone] = useState<boolean>(() => offlineStore.getOnboardingDone());
+  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => !offlineStore.getOnboardingDone());
+
+  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [showAlertFeed, setShowAlertFeed] = useState(false);
+  const [forceEmergencyMode, setForceEmergencyMode] = useState(false);
+
   const [sosOpen, setSosOpen] = useState(false);
+  const [sosShowCardDefault, setSosShowCardDefault] = useState(false);
+  const [detailShelter, setDetailShelter] = useState<Shelter | null>(null);
 
   // Network & Simulated Offline Mode
   const [browserOffline, setBrowserOffline] = useState<boolean>(() => !navigator.onLine);
@@ -59,7 +73,6 @@ export default function App() {
 
   const t = translations[locale];
 
-  // Sync HTML attributes & modes
   useEffect(() => {
     document.documentElement.lang = locale;
     offlineStore.setLocale(locale);
@@ -96,6 +109,10 @@ export default function App() {
     void loadAlerts();
   }, [loadAlerts]);
 
+  const nearestShelter = useMemo(() => {
+    return [...shelters].sort((a, b) => getDistanceKm(userLocation, a) - getDistanceKm(userLocation, b))[0];
+  }, [shelters, userLocation]);
+
   const handleRequestGPS = () => {
     if (!('geolocation' in navigator)) return;
     navigator.geolocation.getCurrentPosition(
@@ -119,6 +136,14 @@ export default function App() {
     setProfileTags((prev) => {
       const next = prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag];
       offlineStore.setProfileTags(next);
+      return next;
+    });
+  };
+
+  const handleTogglePreferShowCard = () => {
+    setPreferShowCard((prev) => {
+      const next = !prev;
+      offlineStore.setPreferShowCard(next);
       return next;
     });
   };
@@ -152,7 +177,16 @@ export default function App() {
     offlineStore.setPlan(nextPlan);
   };
 
-  const emergencyCount = alerts.filter((a) => a.severity === 'emergency' || a.severity === 'urgent').length;
+  const handleOpenSOS = (showCardTab?: boolean) => {
+    const defaultShow =
+      showCardTab !== undefined
+        ? showCardTab
+        : preferShowCard || profileTags.includes('hearing');
+    setSosShowCardDefault(defaultShow);
+    setSosOpen(true);
+  };
+
+  const l1Count = alerts.filter((a) => a.urgency === 'L1').length;
 
   return (
     <div className="app-shell min-h-screen bg-slate-50 pb-24 transition-colors">
@@ -167,11 +201,38 @@ export default function App() {
         onToggleA11y={() => setA11yMode((v) => !v)}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((v) => !v)}
-        onOpenSOS={() => setSosOpen(true)}
+        onOpenOnboarding={() => setOnboardingOpen(true)}
+        onOpenSOS={() => handleOpenSOS()}
       />
 
       <main className="mx-auto max-w-3xl px-3 py-4 sm:px-4">
-        {activeTab === 'alerts' && (
+        {activeTab === 'home' && !showAlertFeed && (
+          <HomePage
+            t={t}
+            locale={locale}
+            alerts={alerts}
+            shelters={shelters}
+            userLocation={userLocation}
+            subscribedRegions={subscribedRegions}
+            profileTags={profileTags}
+            checkedKitIds={checkedKitIds}
+            preferShowCard={preferShowCard}
+            forceEmergencyMode={forceEmergencyMode}
+            onToggleForceEmergency={() => setForceEmergencyMode((v) => !v)}
+            onOpenAlertFeed={() => setShowAlertFeed(true)}
+            onOpenShelterDetail={setDetailShelter}
+            onJumpToMap={() => setActiveTab('shelters')}
+            onJumpToGuide={(cat) => {
+              setGuideCategory(cat);
+              setActiveTab('guides');
+            }}
+            onJumpToPlan={() => setActiveTab('plan')}
+            onOpenOnboarding={() => setOnboardingOpen(true)}
+            onOpenSOS={handleOpenSOS}
+          />
+        )}
+
+        {activeTab === 'home' && showAlertFeed && (
           <AlertsPage
             t={t}
             locale={locale}
@@ -180,12 +241,15 @@ export default function App() {
             subscribedRegions={subscribedRegions}
             onToggleRegion={handleToggleRegion}
             onRefresh={() => void loadAlerts()}
+            onBackToHome={() => setShowAlertFeed(false)}
             onJumpToShelters={(point) => {
               setUserLocation(point);
+              setShowAlertFeed(false);
               setActiveTab('shelters');
             }}
             onJumpToGuide={(cat) => {
               setGuideCategory(cat);
+              setShowAlertFeed(false);
               setActiveTab('guides');
             }}
           />
@@ -197,8 +261,10 @@ export default function App() {
             locale={locale}
             shelters={shelters}
             userLocation={userLocation}
+            profileTags={profileTags}
             onChangeLocation={setUserLocation}
             onRequestGPS={handleRequestGPS}
+            onOpenShelterDetail={setDetailShelter}
             isOffline={isOffline}
           />
         )}
@@ -232,9 +298,50 @@ export default function App() {
 
       <BottomNav
         t={t}
+        locale={locale}
         activeTab={activeTab}
-        onSelect={setActiveTab}
-        emergencyCount={emergencyCount}
+        onSelect={(tab) => {
+          setActiveTab(tab);
+          if (tab === 'home') setShowAlertFeed(false);
+        }}
+        l1Count={l1Count}
+      />
+
+      <OnboardingModal
+        open={onboardingOpen}
+        isFirstVisit={!onboardingDone}
+        locale={locale}
+        onChangeLocale={setLocale}
+        a11yMode={a11yMode}
+        onToggleA11y={() => setA11yMode((v) => !v)}
+        preferShowCard={preferShowCard}
+        onTogglePreferShowCard={handleTogglePreferShowCard}
+        subscribedRegions={subscribedRegions}
+        onToggleRegion={handleToggleRegion}
+        profileTags={profileTags}
+        onToggleProfileTag={handleToggleProfileTag}
+        onRequestGPS={handleRequestGPS}
+        onEmergencyBypass={() => {
+          offlineStore.setOnboardingDone(true);
+          setOnboardingDone(true);
+          setOnboardingOpen(false);
+          setForceEmergencyMode(true);
+          setActiveTab('home');
+          setShowAlertFeed(false);
+        }}
+        onComplete={() => {
+          offlineStore.setOnboardingDone(true);
+          setOnboardingDone(true);
+          setOnboardingOpen(false);
+        }}
+      />
+
+      <ShelterDetailModal
+        shelter={detailShelter}
+        onClose={() => setDetailShelter(null)}
+        userLocation={userLocation}
+        locale={locale}
+        t={t}
       />
 
       <SOSDrawer
@@ -243,7 +350,9 @@ export default function App() {
         t={t}
         locale={locale}
         userLocation={userLocation}
+        nearestShelter={nearestShelter}
         medicalNotes={plan.medicalNotes}
+        defaultShowTab={sosShowCardDefault}
       />
     </div>
   );
