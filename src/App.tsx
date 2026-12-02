@@ -11,6 +11,7 @@ import { HomePage } from './pages/HomePage';
 import { PlanPage } from './pages/PlanPage';
 import { SheltersPage } from './pages/SheltersPage';
 import { PRESET_LOCATIONS, getDistanceKm } from './services/geo';
+import { trackEvent } from './services/analytics';
 import { offlineStore } from './services/offlineStore';
 import { fetchAlerts, getBundledShelters } from './services/safetyDataAdapter';
 import type {
@@ -184,6 +185,15 @@ export default function App() {
         : preferShowCard || profileTags.includes('hearing');
     setSosShowCardDefault(defaultShow);
     setSosOpen(true);
+    trackEvent('sos_open', { mode: defaultShow ? 'show_card' : 'sos', locale });
+  };
+
+  const handleOpenShelterDetail = (shelter: Shelter) => {
+    setDetailShelter(shelter);
+    trackEvent('shelter_detail_open', {
+      verified_source: shelter.verifiedSource,
+      type: shelter.type,
+    });
   };
 
   const l1Count = alerts.filter((a) => a.urgency === 'L1').length;
@@ -193,10 +203,19 @@ export default function App() {
       <Header
         t={t}
         locale={locale}
-        onChangeLocale={setLocale}
+        onChangeLocale={(loc) => {
+          setLocale(loc);
+          trackEvent('locale_change', { locale: loc });
+        }}
         isOffline={isOffline}
         simulatedOffline={simulatedOffline}
-        onToggleSimulatedOffline={() => setSimulatedOffline((v) => !v)}
+        onToggleSimulatedOffline={() =>
+          setSimulatedOffline((v) => {
+            const next = !v;
+            trackEvent('offline_sim_toggle', { offline: next });
+            return next;
+          })
+        }
         a11yMode={a11yMode}
         onToggleA11y={() => setA11yMode((v) => !v)}
         darkMode={darkMode}
@@ -219,8 +238,11 @@ export default function App() {
             preferShowCard={preferShowCard}
             forceEmergencyMode={forceEmergencyMode}
             onToggleForceEmergency={() => setForceEmergencyMode((v) => !v)}
-            onOpenAlertFeed={() => setShowAlertFeed(true)}
-            onOpenShelterDetail={setDetailShelter}
+            onOpenAlertFeed={() => {
+              setShowAlertFeed(true);
+              trackEvent('alert_feed_open', { locale });
+            }}
+            onOpenShelterDetail={handleOpenShelterDetail}
             onJumpToMap={() => setActiveTab('shelters')}
             onJumpToGuide={(cat) => {
               setGuideCategory(cat);
@@ -264,7 +286,7 @@ export default function App() {
             profileTags={profileTags}
             onChangeLocation={setUserLocation}
             onRequestGPS={handleRequestGPS}
-            onOpenShelterDetail={setDetailShelter}
+            onOpenShelterDetail={handleOpenShelterDetail}
             isOffline={isOffline}
           />
         )}
@@ -303,6 +325,7 @@ export default function App() {
         onSelect={(tab) => {
           setActiveTab(tab);
           if (tab === 'home') setShowAlertFeed(false);
+          trackEvent('tab_switch', { tab });
         }}
         l1Count={l1Count}
       />
@@ -328,11 +351,13 @@ export default function App() {
           setForceEmergencyMode(true);
           setActiveTab('home');
           setShowAlertFeed(false);
+          trackEvent('onboarding_complete', { locale, bypassed: true, tag_count: profileTags.length });
         }}
         onComplete={() => {
           offlineStore.setOnboardingDone(true);
           setOnboardingDone(true);
           setOnboardingOpen(false);
+          trackEvent('onboarding_complete', { locale, bypassed: false, tag_count: profileTags.length });
         }}
       />
 

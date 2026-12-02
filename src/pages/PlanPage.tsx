@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SURVIVAL_KIT_ITEMS, USER_PROFILE_TAGS } from '../data/survivalKit';
+import { trackEvent } from '../services/analytics';
 import type { TranslationDict } from '../i18n/translations';
 import type {
   CustomKitItem,
@@ -104,6 +105,7 @@ export function PlanPage({
   };
 
   const handleShareSafe = async () => {
+    trackEvent('im_safe_share', { locale });
     const text = imSafeMsg[locale];
     if (navigator.share) {
       try {
